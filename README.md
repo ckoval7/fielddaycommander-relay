@@ -4,7 +4,7 @@ Field Day Commander Relay is a desktop program for ham radio clubs using [Field 
 
 ## Project status
 
-This is early software. Neither N3FJP role has been run against real N3FJP software yet.
+This is early software.
 
 The relay needs Field Day Commander 26.11.2 or later. Download the latest Field Day Commander Relay release from [GitHub Releases](https://github.com/ckoval7/fielddaycommander-relay/releases/latest). You need 64-bit Windows 10 or later. Enrollment requires the Windows keychain. Linux builds compile, but can't enroll yet.
 
