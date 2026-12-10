@@ -156,6 +156,9 @@ type Status struct {
 	Station string
 	// StationOverride is whether Station also replaces what contacts name themselves.
 	StationOverride bool
+	// EventEnded is when the event ended, or zero while it hasn't or its dates
+	// aren't known. The server refuses contacts logged after it.
+	EventEnded time.Time
 }
 
 // UDPLogger is the settings and state of one UDP listener.
@@ -909,6 +912,16 @@ func (a *App) Status(ctx context.Context) (Status, error) {
 	}
 	if status.Attention, err = a.queue.NeedingAttention(queryCtx, attentionLimit); err != nil {
 		return status, err
+	}
+	// The dates are kept while offline, so this shows without the server.
+	if status.Enrolled {
+		_, end, known, err := a.queue.EventPeriod(queryCtx)
+		if err != nil {
+			return status, err
+		}
+		if known && !time.Now().Before(end) {
+			status.EventEnded = end
+		}
 	}
 	// A contact still waiting goes out with the current station, so show that name:
 	// it's the one someone would have to create. The server's default is the relay's.

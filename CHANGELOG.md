@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Once your operating period ends, you'll see its end time in UTC on the Field Day Commander Relay status page.
+
 ## 26.11.1 - 2026-11-07
 
 - Connect Field Day Commander Relay to Field Day Commander with an enrollment code to send contacts from N3FJP, N1MM Logger+, WSJT-X, JTDX, ADIF log files, and loggers that send ADIF over UDP.

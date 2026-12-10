@@ -204,6 +204,7 @@ type pageText struct {
 	LoggerAddressLabel, LoggerButton, LoggerError                       string
 	Waiting, Sent, Rejected, Unreadable, ActionError                    string
 	ClockWarning, AttentionCall, AttentionTime, AttentionStation        string
+	EventEnded                                                          string
 	AttentionWhy, Version                                               string
 	RoleHeading, RoleClientLabel, RoleServerLabel, RoleHelp             string
 	ListenLabel, ListenHelp, RoleButton                                 string
@@ -278,6 +279,7 @@ var pageWords = pageText{
 	Unreadable:            "Unreadable",
 	ActionError:           "The relay couldn't save that change. Check relay.log in the relay's data folder before trying again.",
 	ClockWarning:          "This computer's clock differs from the server's by about %d minutes. Check the clocks on the logging PC and server. A wrong logging PC clock can put contacts outside the event's operating period.",
+	EventEnded:            "The operating period ended at %s. Field Day Commander rejects contacts with timestamps after that time.",
 	AttentionCall:         "Call",
 	AttentionTime:         "Time",
 	AttentionStation:      "Station",
