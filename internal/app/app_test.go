@@ -176,6 +176,30 @@ func TestAnUnenrolledRelayStillRuns(t *testing.T) {
 	}
 }
 
+func TestStatusSaysWhenTheEventHasEnded(t *testing.T) {
+	h := start(t, t.TempDir(), &memoryStore{})
+	ctx := context.Background()
+	h.app.mu.Lock()
+	h.app.enrolled = true
+	h.app.mu.Unlock()
+
+	now := time.Now()
+	if err := h.app.queue.SetEventPeriod(ctx, now.Add(-time.Hour), now.Add(time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if status, err := h.app.Status(ctx); err != nil || !status.EventEnded.IsZero() {
+		t.Fatalf("still running: ended = %v, err = %v", status.EventEnded, err)
+	}
+
+	end := now.Add(-time.Minute).UTC().Truncate(time.Second)
+	if err := h.app.queue.SetEventPeriod(ctx, now.Add(-24*time.Hour), end); err != nil {
+		t.Fatal(err)
+	}
+	if status, err := h.app.Status(ctx); err != nil || !status.EventEnded.Equal(end) {
+		t.Fatalf("ended = %v, want %v, err = %v", status.EventEnded, end, err)
+	}
+}
+
 func TestEnrollingStoresTheTokenInTheKeychainOnly(t *testing.T) {
 	server := &fakeServer{}
 	api := httptest.NewServer(server)

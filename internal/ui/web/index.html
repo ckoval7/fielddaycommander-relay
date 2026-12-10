@@ -181,6 +181,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 </html>
 
 {{define "status"}}
+{{if not .Status.EventEnded.IsZero}}<output class="alert alert-warning alert-soft">{{printf text.EventEnded (utcTime .Status.EventEnded)}}</output>{{end}}
 {{if .Status.Sender.ClockSkew}}<output class="alert alert-warning alert-soft">{{printf text.ClockWarning (minutes .Status.Sender.ClockSkew)}}</output>{{end}}
 {{if and .Status.Enrolled (ne .Status.Sender.State "online")}}<output class="alert alert-soft {{if eq (senderBadge .Status.Sender.State) "badge-error"}}alert-error{{end}}">{{senderState .Status.Sender.State}}</output>{{end}}
 {{if and .Status.N1MMEnabled (not .Status.N1MM.Listening)}}<output class="alert alert-error alert-soft">{{text.N1MMBlocked}}</output>{{end}}

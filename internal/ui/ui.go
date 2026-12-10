@@ -101,6 +101,7 @@ func New(backend Backend, log *slog.Logger) (*Server, error) {
 		"stationMissing":  stationMissing,
 		"stationUnlisted": stationUnlisted,
 		"minutes":         func(d time.Duration) int { return int(d.Abs().Minutes()) },
+		"utcTime":         func(when time.Time) string { return when.UTC().Format("2006-01-02 15:04") + "Z" },
 	}).ParseFS(webFiles, "web/*.html")
 	if err != nil {
 		return nil, fmt.Errorf("parse pages: %w", err)

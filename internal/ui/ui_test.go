@@ -290,6 +290,23 @@ func TestAnEnrolledRelayShowsItsState(t *testing.T) {
 	}
 }
 
+func TestAnEndedEventIsShown(t *testing.T) {
+	end := time.Date(2027, 6, 28, 21, 0, 0, 0, time.UTC)
+	server := newServer(t, &fakeBackend{status: app.Status{
+		Enrolled: true, Sender: sender.Status{State: sender.Online}, EventEnded: end,
+	}})
+	body := html.UnescapeString(get(server, "/").Body.String())
+	if want := fmt.Sprintf(pageWords.EventEnded, "2027-06-28 21:00Z"); !strings.Contains(body, want) {
+		t.Errorf("page lacks %q", want)
+	}
+
+	server = newServer(t, &fakeBackend{status: app.Status{Enrolled: true, Sender: sender.Status{State: sender.Online}}})
+	body = html.UnescapeString(get(server, "/").Body.String())
+	if prefix, _, _ := strings.Cut(pageWords.EventEnded, "%s"); strings.Contains(body, prefix) {
+		t.Error("shows an ended event while it's still running")
+	}
+}
+
 func TestEveryStateAndFailureHasWords(t *testing.T) {
 	for _, state := range []sender.State{sender.Starting, sender.Online, sender.Offline, sender.RateLimited, sender.NeedsEnrollment, sender.HTTPSRequired, sender.PinMismatch, sender.Untrusted, sender.ServerTooOld, sender.RelayTooOld, sender.ServerRefused} {
 		if senderLabels[state] == "" {
