@@ -10,6 +10,9 @@
 #   scripts/sonar-local.sh scan   copy the repo, scan it, print issues and hotspots
 #   scripts/sonar-local.sh down   remove the server and everything cached
 #
+# It listens on 127.0.0.1:9012. Set SONAR_PORT, the same for every command, when
+# another project's server already has that port.
+#
 # The container and its cache are throw-away: nothing in them is kept or needed later,
 # so they're safe to remove after use, and "up" replaces any left behind.
 #
@@ -18,7 +21,7 @@
 set -euo pipefail
 
 NAME=fdc-relay-sonar
-PORT=9012
+PORT=${SONAR_PORT:-9012}
 URL="http://localhost:${PORT}"
 PROJECT=fdc-relay
 CLOUD_API="https://sonarcloud.io/api"
