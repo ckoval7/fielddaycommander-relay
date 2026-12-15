@@ -26,7 +26,7 @@ ADIF file collection needs an initial server connection to learn the event's dat
 
 ## Install on Windows
 
-Choose `relay-setup.exe` for your club's regular logging PC, or `relay-portable.exe` for a borrowed PC or one where you can't or don't want to install anything. Download either from this project's GitHub Releases page. Neither version is code signed yet, so Windows SmartScreen may warn. To go ahead, click **More info**, then **Run anyway**, only for a file from this project's GitHub Releases page.
+Download Field Day Commander Relay from this project's GitHub Releases page. Choose `relay-setup.exe` for your club's regular logging PC or `relay-portable.exe` to run the relay without installing it. Both downloads are digitally signed.
 
 Run `relay-setup.exe` to install.
 

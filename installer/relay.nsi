@@ -31,6 +31,13 @@ SetCompressor /SOLID lzma
   !error "Build with scripts/build-installer.sh"
 !endif
 
+; scripts/build-installer.sh passes SIGN when it can sign, as in the build workflow.
+; The uninstaller is signed before it's packed, and the installer once it's written.
+!ifdef SIGN
+  !uninstfinalize '${SIGN} "%1"' = 0
+  !finalize '${SIGN} "%1"' = 0
+!endif
+
 Name "${PRODUCT}"
 OutFile "${OUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\${PRODUCT}"
