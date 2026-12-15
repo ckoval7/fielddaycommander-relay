@@ -28,6 +28,16 @@ fi
 set -- -V2 -NOCD "-DVERSION=$version" "-DNUMERIC_VERSION=$numeric" \
 	-DRELAY_EXE=dist/relay.exe -DOUT_FILE=dist/relay-setup.exe installer/relay.nsi
 
+# With a signing token, as in the build workflow, makensis signs the uninstaller
+# and the installer through scripts/sign-windows.sh. The container can't sign.
+if [ -n "${SIGNING_TOKEN:-}" ]; then
+	if ! command -v makensis >/dev/null 2>&1; then
+		echo "Signing needs makensis installed, not the container." >&2
+		exit 1
+	fi
+	set -- -DSIGN=scripts/sign-windows.sh "$@"
+fi
+
 if command -v makensis >/dev/null 2>&1; then
 	exec makensis "$@"
 fi

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 # Checks main and builds the relay and its Windows installer, keeping them as run
-# artifacts. Release tags build too, stamped with their version, and get a draft
+# artifacts. The Windows files are code signed. Release tags build too, stamped with their version, and get a draft
 # release with the files attached. Nothing is published until someone publishes it.
 #
 # Actions are pinned to commit SHAs; the comment names the release.
@@ -71,28 +71,16 @@ jobs:
           mapfile -t packages < <(go list ./... | grep -v -E '/internal/(filepicker|secret|tray)$')
           go test "${packages[@]}"
 
-  build:
+  build-linux:
     needs: [check, check-windows]
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - goos: windows
-            file: relay.exe
-            ldflags: -H=windowsgui
-          - goos: linux
-            file: relay
-            ldflags: ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
       contents: read
     env:
       CGO_ENABLED: '0'
-      GOOS: ${{ matrix.goos }}
+      GOOS: linux
       GOARCH: amd64
-      FILE: ${{ matrix.file }}
-      LDFLAGS: ${{ matrix.ldflags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -114,20 +102,86 @@ jobs:
           echo "VERSION=$version" >> "$GITHUB_ENV"
 
       - name: Build
-        run: go build -trimpath -ldflags "-s -w $LDFLAGS -X main.version=$VERSION" -o "dist/$FILE" ./cmd/relay
+        run: go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o dist/relay ./cmd/relay
 
-      # Two Windows versions: the installer holds relay.exe, so that isn't kept itself.
-      - name: Build the portable version and the installer
-        if: matrix.goos == 'windows'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fielddaycommander-relay-${{ env.VERSION }}-linux-amd64
+          path: dist/
+          if-no-files-found: error
+
+  # Signed with Azure Artifact Signing. GitHub logs in to Azure with OIDC, so no
+  # secret is stored. The signing environment allows only main and release tags,
+  # and holds the Azure IDs and the account and certificate profile names.
+  build-windows:
+    needs: [check, check-windows]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: signing
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      CGO_ENABLED: '0'
+      GOOS: windows
+      GOARCH: amd64
+      JSIGN_VERSION: '7.6'
+      JSIGN_SHA256: 6cf58aa080e7ff82656f320cff8d4a3bff30408df8766806dcba3740dd839fa5
+      SIGNING_ENDPOINT: ${{ vars.SIGNING_ENDPOINT }}
+      SIGNING_ACCOUNT: ${{ vars.SIGNING_ACCOUNT }}
+      SIGNING_PROFILE: ${{ vars.SIGNING_PROFILE }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+
+      - name: Work out the version
         run: |
-          go build -trimpath -ldflags "-s -w $LDFLAGS -X main.version=$VERSION -X main.portable=true" -o dist/relay-portable.exe ./cmd/relay
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            version=${GITHUB_REF_NAME#v}
+          else
+            version=dev-${GITHUB_SHA::7}
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      # Two versions: the installer holds relay.exe, so that isn't kept itself.
+      - name: Build the relay and the portable version
+        run: |
+          flags="-s -w -H=windowsgui -X main.version=$VERSION"
+          go build -trimpath -ldflags "$flags" -o dist/relay.exe ./cmd/relay
+          go build -trimpath -ldflags "$flags -X main.portable=true" -o dist/relay-portable.exe ./cmd/relay
+
+      - name: Install jsign and NSIS
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/jsign.jar" "https://github.com/ebourg/jsign/releases/download/$JSIGN_VERSION/jsign-$JSIGN_VERSION.jar"
+          echo "$JSIGN_SHA256  $RUNNER_TEMP/jsign.jar" | sha256sum -c -
+          echo "JSIGN_JAR=$RUNNER_TEMP/jsign.jar" >> "$GITHUB_ENV"
           sudo apt-get install -y --no-install-recommends nsis
+
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      # The token lives only in this step. relay.exe is signed before the installer
+      # packs it, and makensis signs the uninstaller and the installer.
+      - name: Sign and build the installer
+        run: |
+          SIGNING_TOKEN=$(az account get-access-token --resource https://codesigning.azure.net --query accessToken --output tsv)
+          echo "::add-mask::$SIGNING_TOKEN"
+          export SIGNING_TOKEN
+          scripts/sign-windows.sh dist/relay.exe dist/relay-portable.exe
           scripts/build-installer.sh "$VERSION"
           rm dist/relay.exe
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fielddaycommander-relay-${{ env.VERSION }}-${{ matrix.goos }}-amd64
+          name: fielddaycommander-relay-${{ env.VERSION }}-windows-amd64
           path: dist/
           if-no-files-found: error
 
@@ -135,7 +189,7 @@ jobs:
   # section of CHANGELOG.md.
   draft-release:
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [build-linux, build-windows]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
