@@ -1,6 +1,6 @@
 module github.com/ckoval7/fielddaycommander-relay
 
-go 1.27.3
+go 1.27.5
 
 require modernc.org/sqlite v1.62.0
 
