@@ -1,7 +1,10 @@
 ## Unreleased
 
+## 26.12.1 - 2026-12-15
+
 - Once your operating period ends, you'll see its end time in UTC on the Field Day Commander Relay status page.
 - The Windows installer and the portable version are now digitally signed.
+- The relay now includes the security fixes from Go 1.27.5.
 
 ## 26.11.1 - 2026-11-07
 
