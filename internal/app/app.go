@@ -903,21 +903,28 @@ func (a *App) Status(ctx context.Context) (Status, error) {
 	}
 	a.mu.RUnlock()
 
+	err := a.queueStatus(ctx, &status, choice)
+	return status, err
+}
+
+// queueStatus adds what the queue knows: counts, contacts needing attention, and
+// whether the event has ended.
+func (a *App) queueStatus(ctx context.Context, status *Status, choice sender.StationChoice) error {
 	queryCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
 	var err error
 	if status.Counts, err = a.queue.Counts(queryCtx); err != nil {
-		return status, err
+		return err
 	}
 	if status.Attention, err = a.queue.NeedingAttention(queryCtx, attentionLimit); err != nil {
-		return status, err
+		return err
 	}
 	// The dates are kept while offline, so this shows without the server.
 	if status.Enrolled {
 		_, end, known, err := a.queue.EventPeriod(queryCtx)
 		if err != nil {
-			return status, err
+			return err
 		}
 		if known && !time.Now().Before(end) {
 			status.EventEnded = end
@@ -932,7 +939,7 @@ func (a *App) Status(ctx context.Context) (Status, error) {
 			}
 		}
 	}
-	return status, nil
+	return nil
 }
 
 func normalizeServerURL(raw string) string {
