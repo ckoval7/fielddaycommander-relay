@@ -492,6 +492,9 @@ func TestTheEventPeriodOutlastsASyncResetButNotBeingForgotten(t *testing.T) {
 		if err := q.SetEventPeriod(ctx, start, end); err != nil {
 			t.Fatal(err)
 		}
+		if err := q.SetEventName(ctx, "Field Day 2026"); err != nil {
+			t.Fatal(err)
+		}
 	}
 	gotStart, gotEnd, known, err := q.EventPeriod(ctx)
 	if err != nil || !known || !gotStart.Equal(start) || !gotEnd.Equal(end) {
@@ -504,11 +507,17 @@ func TestTheEventPeriodOutlastsASyncResetButNotBeingForgotten(t *testing.T) {
 	if _, _, known, _ := q.EventPeriod(ctx); !known {
 		t.Error("changing the logger forgot the event's dates")
 	}
+	if name, _ := q.EventName(ctx); name != "Field Day 2026" {
+		t.Errorf("after a sync reset, event name = %q", name)
+	}
 	if err := q.ForgetEventPeriod(ctx); err != nil {
 		t.Fatal(err)
 	}
 	if _, _, known, _ := q.EventPeriod(ctx); known {
 		t.Error("still knows the old event's dates")
+	}
+	if name, _ := q.EventName(ctx); name != "" {
+		t.Errorf("still knows the old event's name %q", name)
 	}
 }
 

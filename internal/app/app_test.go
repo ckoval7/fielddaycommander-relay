@@ -200,6 +200,24 @@ func TestStatusSaysWhenTheEventHasEnded(t *testing.T) {
 	}
 }
 
+func TestStatusShowsTheLastKnownEventBeforeTheServerAnswers(t *testing.T) {
+	h := start(t, t.TempDir(), &memoryStore{})
+	ctx := context.Background()
+	if err := h.app.queue.SetEventName(ctx, "Field Day 2026"); err != nil {
+		t.Fatal(err)
+	}
+	if status, err := h.app.Status(ctx); err != nil || status.Sender.Event != "" {
+		t.Fatalf("not enrolled: event = %q, err = %v", status.Sender.Event, err)
+	}
+
+	h.app.mu.Lock()
+	h.app.enrolled = true
+	h.app.mu.Unlock()
+	if status, err := h.app.Status(ctx); err != nil || status.Sender.Event != "Field Day 2026" {
+		t.Fatalf("event = %q, err = %v", status.Sender.Event, err)
+	}
+}
+
 func TestEnrollingStoresTheTokenInTheKeychainOnly(t *testing.T) {
 	server := &fakeServer{}
 	api := httptest.NewServer(server)

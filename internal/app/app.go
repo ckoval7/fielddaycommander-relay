@@ -907,8 +907,8 @@ func (a *App) Status(ctx context.Context) (Status, error) {
 	return status, err
 }
 
-// queueStatus adds what the queue knows: counts, contacts needing attention, and
-// whether the event has ended.
+// queueStatus adds what the queue knows: counts, contacts needing attention, the
+// event's name, and whether the event has ended.
 func (a *App) queueStatus(ctx context.Context, status *Status, choice sender.StationChoice) error {
 	queryCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -928,6 +928,12 @@ func (a *App) queueStatus(ctx context.Context, status *Status, choice sender.Sta
 		}
 		if known && !time.Now().Before(end) {
 			status.EventEnded = end
+		}
+		// Until this run's handshake, show the event the relay last heard of.
+		if status.Sender.Event == "" {
+			if status.Sender.Event, err = a.queue.EventName(queryCtx); err != nil {
+				return err
+			}
 		}
 	}
 	// A contact still waiting goes out with the current station, so show that name:

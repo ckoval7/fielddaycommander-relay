@@ -257,6 +257,9 @@ func (s *Sender) handshake(ctx context.Context) (time.Duration, bool) {
 		if err := s.queue.SetEventPeriod(ctx, event.StartsAt, event.EndsAt); err != nil {
 			s.log.Error("saving the event's dates failed", "error", err)
 		}
+		if err := s.queue.SetEventName(ctx, event.Name); err != nil {
+			s.log.Error("saving the event's name failed", "error", err)
+		}
 	}
 
 	s.lastHandshake = time.Now()
