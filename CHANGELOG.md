@@ -1,5 +1,7 @@
 ## Unreleased
 
+- When you restart Field Day Commander Relay, the status page shows the last saved event name under **Event**. The name updates automatically.
+
 ## 26.12.1 - 2026-12-15
 
 - Once your operating period ends, you'll see its end time in UTC on the Field Day Commander Relay status page.

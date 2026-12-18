@@ -5,7 +5,7 @@
 const refreshSeconds = 5;
 
 // The parts of the page that change by themselves.
-const regions = ['status', 'log-files', 'station'];
+const regions = ['status', 'log-files', 'station', 'server'];
 
 async function refresh() {
   if (document.hidden) {

@@ -652,6 +652,14 @@ func TestTheScriptSwapsOnlyTheStatus(t *testing.T) {
 	}
 }
 
+func TestTheRefreshShowsTheEvent(t *testing.T) {
+	status := app.Status{Enrolled: true, ServerURL: "https://fdc.example", Sender: sender.Status{Event: "Field Day 2026"}}
+	body := html.UnescapeString(get(newServer(t, &fakeBackend{status: status}), "/status").Body.String())
+	if !strings.Contains(body, `<div id="server">`) || !strings.Contains(body, "Field Day 2026") {
+		t.Errorf("the refresh doesn't show the event:\n%s", body)
+	}
+}
+
 func TestTheFileWindowCanBeAskedForAndAFileRemoved(t *testing.T) {
 	backend := &fakeBackend{}
 	server := newServer(t, backend)

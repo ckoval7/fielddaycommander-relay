@@ -37,12 +37,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 <section class="card card-border bg-base-100">
 <div class="card-body">
 <h2 class="card-title text-base">{{text.ServerSetupHeading}}</h2>
-<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
-{{with .Status.RelayName}}<dt class="opacity-70">{{text.RelayNameLabel}}</dt><dd>{{.}}</dd>{{end}}
-<dt class="opacity-70">{{text.ServerAddressLabel}}</dt><dd class="break-all">{{.Status.ServerURL}}</dd>
-{{with .Status.Sender.Event}}<dt class="opacity-70">{{text.EventLabel}}</dt><dd>{{.}}</dd>{{end}}
-{{with shortTime .Status.Sender.LastSent}}<dt class="opacity-70">{{text.LastSentLabel}}</dt><dd>{{.}}</dd>{{end}}
-</dl>
+<div id="server">{{template "server" .}}</div>
 {{if .Status.Pinned}}<p class="text-sm opacity-70">{{text.SelfSigned}}</p>{{end}}
 {{with .StationError}}<div class="alert alert-error" role="alert">{{.}}</div>{{end}}
 <div id="station">{{template "station" .}}</div>
@@ -329,6 +324,13 @@ SPDX-License-Identifier: GPL-3.0-or-later
 {{range .Paragraphs}}<p>{{.}}</p>
 {{end}}</div>
 </details>{{end}}
+
+{{define "server"}}<dl class="grid grid-cols-[max-content_minmax(0,1fr)] gap-x-4 gap-y-1 text-sm">
+{{with .Status.RelayName}}<dt class="opacity-70">{{text.RelayNameLabel}}</dt><dd>{{.}}</dd>{{end}}
+<dt class="opacity-70">{{text.ServerAddressLabel}}</dt><dd class="break-all">{{.Status.ServerURL}}</dd>
+{{with .Status.Sender.Event}}<dt class="opacity-70">{{text.EventLabel}}</dt><dd>{{.}}</dd>{{end}}
+{{with shortTime .Status.Sender.LastSent}}<dt class="opacity-70">{{text.LastSentLabel}}</dt><dd>{{.}}</dd>{{end}}
+</dl>{{end}}
 
 {{define "station"}}
 {{if .Status.Sender.StationsKnown}}

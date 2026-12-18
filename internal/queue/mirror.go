@@ -15,7 +15,10 @@ import (
 	"github.com/ckoval7/fielddaycommander-relay/internal/contact"
 )
 
-const eventPeriodName = "event_period"
+const (
+	eventPeriodName = "event_period"
+	eventNameName   = "event_name"
+)
 
 // MirrorRow is what the relay knows of the server's copy of a contact.
 type MirrorRow struct {
@@ -215,9 +218,24 @@ func (q *Queue) EventPeriod(ctx context.Context) (start, end time.Time, known bo
 	return start, end, true, nil
 }
 
-// ForgetEventPeriod makes a new enrollment wait for its own event's dates.
+// SetEventName remembers the event's name, so the status page can show it before
+// the server has answered. Like the dates, it belongs to the enrollment.
+func (q *Queue) SetEventName(ctx context.Context, name string) error {
+	current, err := q.Meta(ctx, eventNameName)
+	if err != nil || current == name {
+		return err
+	}
+	return q.SetMeta(ctx, eventNameName, name)
+}
+
+// EventName returns the event's name, or "" until the relay has learned it.
+func (q *Queue) EventName(ctx context.Context) (string, error) {
+	return q.Meta(ctx, eventNameName)
+}
+
+// ForgetEventPeriod makes a new enrollment wait for its own event's dates and name.
 func (q *Queue) ForgetEventPeriod(ctx context.Context) error {
-	if _, err := q.conn(ctx).ExecContext(ctx, `DELETE FROM meta WHERE name = ?`, eventPeriodName); err != nil {
+	if _, err := q.conn(ctx).ExecContext(ctx, `DELETE FROM meta WHERE name IN (?, ?)`, eventPeriodName, eventNameName); err != nil {
 		return fmt.Errorf("forget event dates: %w", err)
 	}
 	return nil
@@ -272,8 +290,8 @@ func (q *Queue) ResetSync(ctx context.Context) error {
 				return fmt.Errorf("reset sync: %w", err)
 			}
 		}
-		// The log's own numbering and the event's dates aren't about the feed, so they stay.
-		_, err := tx.ExecContext(ctx, `DELETE FROM meta WHERE name NOT IN (?, ?)`, loggerCounterName, eventPeriodName)
+		// The log's own numbering and the event aren't about the feed, so they stay.
+		_, err := tx.ExecContext(ctx, `DELETE FROM meta WHERE name NOT IN (?, ?, ?)`, loggerCounterName, eventPeriodName, eventNameName)
 		if err != nil {
 			return fmt.Errorf("reset sync: %w", err)
 		}

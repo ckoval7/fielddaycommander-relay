@@ -7,4 +7,5 @@ in the page. It's never part of the page, so its ids don't repeat there.
 */ -}}
 {{define "refresh"}}<div id="status">{{template "status" .}}</div>
 <div id="log-files">{{template "logfiles" .}}</div>
-<div id="station">{{if .Status.Enrolled}}{{template "station" .}}{{end}}</div>{{end}}
+<div id="station">{{if .Status.Enrolled}}{{template "station" .}}{{end}}</div>
+<div id="server">{{if .Status.Enrolled}}{{template "server" .}}{{end}}</div>{{end}}

@@ -304,6 +304,9 @@ func TestTheEventsDatesAreSaved(t *testing.T) {
 	if err != nil || !known || !gotStart.Equal(starts) || !gotEnd.Equal(ends) {
 		t.Errorf("got %v to %v, known %v, %v", gotStart, gotEnd, known, err)
 	}
+	if name, err := h.queue.EventName(context.Background()); err != nil || name != "Field Day" {
+		t.Errorf("event name = %q, %v", name, err)
+	}
 }
 
 func TestWakeSendsWithoutWaitingForThePoll(t *testing.T) {
