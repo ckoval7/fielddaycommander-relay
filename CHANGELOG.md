@@ -1,6 +1,7 @@
 ## Unreleased
 
 - When you restart Field Day Commander Relay, the status page shows the last saved event name under **Event**. The name updates automatically.
+- The GitHub release notes link to VirusTotal scans of the Windows installer and the portable version so you can check the results before you run either file.
 
 ## 26.12.1 - 2026-12-15
 
