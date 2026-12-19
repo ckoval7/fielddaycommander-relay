@@ -4,6 +4,7 @@
 # Checks main and builds the relay and its Windows installer, keeping them as run
 # artifacts. The Windows files are code signed. Release tags build too, stamped with their version, and get a draft
 # release with the files attached. Nothing is published until someone publishes it.
+# The signed Windows files go to VirusTotal, and the draft notes link their scans.
 #
 # Actions are pinned to commit SHAs; the comment names the release.
 name: Build
@@ -217,9 +218,39 @@ jobs:
           mv artifacts/relay release/relay-linux-amd64
           (cd release && sha256sum -- * > SHA256SUMS)
 
+      # Sends the signed Windows files to VirusTotal so the release notes can
+      # link their scans. Signed Go programs can still draw a few antivirus false
+      # positives, so a failed upload never stops the release; nor does a
+      # detection, since this doesn't wait for results. Needs the VT_API_KEY
+      # repository secret.
+      - name: Send the Windows files to VirusTotal
+        id: virustotal
+        continue-on-error: true
+        env:
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          if [ -z "$VT_API_KEY" ]; then
+            echo "::notice::VT_API_KEY is not set, so the Windows files were not sent to VirusTotal"
+            exit 0
+          fi
+          for name in setup portable; do
+            file=release/relay-$name.exe
+            upload_url=$(curl -fsS --proto '=https' --tlsv1.2 -H "x-apikey: $VT_API_KEY" \
+              https://www.virustotal.com/api/v3/files/upload_url | jq -er .data)
+            curl -fsS --proto '=https' --tlsv1.2 -H "x-apikey: $VT_API_KEY" \
+              -F "file=@$file" "$upload_url" > /dev/null
+            sha=$(sha256sum -- "$file" | cut -d' ' -f1)
+            echo "${name}_url=https://www.virustotal.com/gui/file/$sha" >> "$GITHUB_OUTPUT"
+          done
+
       - name: Create the draft release
         env:
           GH_TOKEN: ${{ github.token }}
+          VT_SETUP_URL: ${{ steps.virustotal.outputs.setup_url }}
+          VT_PORTABLE_URL: ${{ steps.virustotal.outputs.portable_url }}
         run: |
+          if [ -n "$VT_SETUP_URL" ] && [ -n "$VT_PORTABLE_URL" ]; then
+            printf '\n%s\n' "The VirusTotal scans of the [signed Windows installer (relay-setup.exe)]($VT_SETUP_URL) and the [signed portable version (relay-portable.exe)]($VT_PORTABLE_URL) may still be running." >> notes.md
+          fi
           gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
             --title "Field Day Commander Relay ${GITHUB_REF_NAME#v}" --notes-file notes.md
