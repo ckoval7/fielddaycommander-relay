@@ -3,6 +3,7 @@
 - When you restart Field Day Commander Relay, the status page shows the last saved event name under **Event**. The name updates automatically.
 - The GitHub release notes link to VirusTotal scans of the Windows installer and the portable version so you can check the results before you run either file.
 - The status window now closes when you choose **Quit relay** from the tray menu.
+- On wide screens, the **Start at sign-in** card now lines up with the other setup cards on the status page.
 
 ## 26.12.1 - 2026-12-15
 
