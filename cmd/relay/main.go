@@ -196,6 +196,9 @@ func run() error {
 		<-ctx.Done()
 	}
 	stop()
+	if err := appwindow.Close(ui.PageTitle()); err != nil {
+		log.Warn("couldn't close the page's window", "error", err)
+	}
 
 	running.Wait()
 	log.Info("relay stopped")
