@@ -11,9 +11,9 @@
     default: true;
     color-scheme: light;
     --color-base-100: oklch(100% 0 0);
-    --color-base-200: oklch(98% 0 0);
-    --color-base-300: oklch(95% 0 0);
-    --color-base-content: oklch(21% 0.006 285.885);
+    --color-base-200: oklch(95.5% 0.004 264);
+    --color-base-300: oklch(91% 0.006 264);
+    --color-base-content: oklch(19% 0.006 285.885);
     --color-primary: hsl(223, 71%, 40%);
     --color-primary-strong: hsl(223, 71%, 40%);
     --color-primary-strong-content: oklch(100% 0 0);
@@ -22,7 +22,7 @@
     --color-secondary-strong: oklch(44.6% 0.043 257.281);
     --color-secondary-strong-content: oklch(100% 0 0);
     --color-secondary-content: oklch(100% 0 0);
-    --color-accent: oklch(55.5% 0.163 48.998);
+    --color-accent: oklch(53% 0.158 48.998);
     --color-accent-strong: oklch(55.5% 0.163 48.998);
     --color-accent-strong-content: oklch(100% 0 0);
     --color-accent-content: oklch(100% 0 0);
@@ -38,7 +38,7 @@
     --color-success-strong: oklch(50% 0.15 150.069);
     --color-success-strong-content: oklch(100% 0 0);
     --color-success-content: oklch(100% 0 0);
-    --color-warning: oklch(55.5% 0.163 48.998);
+    --color-warning: oklch(53% 0.158 48.998);
     --color-warning-strong: oklch(82.8% 0.189 84.429);
     --color-warning-strong-content: oklch(27.9% 0.077 45.635);
     --color-warning-content: oklch(100% 0 0);
@@ -52,12 +52,12 @@
     name: "dark";
     prefersdark: true;
     color-scheme: dark;
-    --color-base-100: oklch(25.33% 0.016 252.42);
-    --color-base-200: oklch(23.26% 0.014 253.1);
-    --color-base-300: oklch(21.15% 0.012 254.09);
+    --color-base-100: oklch(27.5% 0.017 252.42);
+    --color-base-200: oklch(21.5% 0.013 253.1);
+    --color-base-300: oklch(18.5% 0.011 254.09);
     --color-base-content: oklch(97.807% 0.029 256.847);
     --color-primary: oklch(70.7% 0.165 254.624);
-    --color-primary-strong: oklch(54.6% 0.245 262.881);
+    --color-primary-strong: oklch(57% 0.245 262.881);
     --color-primary-strong-content: oklch(100% 0 0);
     --color-primary-content: oklch(12.9% 0.042 264.695);
     --color-secondary: oklch(70.4% 0.04 256.788);
@@ -121,4 +121,15 @@
 .checkbox:is(.checkbox-primary, .checkbox-secondary, .checkbox-accent, .checkbox-neutral, .checkbox-info, .checkbox-success, .checkbox-warning, .checkbox-error) {
     --input-color: var(--semantic-fill);
     color: var(--semantic-fill-content);
+}
+
+/* Field and radio outlines: daisy draws them at 20% base-content, under the
+ * 3:1 that WCAG 1.4.11 asks of a control's boundary. 50% clears it on every
+ * base colour in both themes. Coloured variants, Mary's !*-error and the focus
+ * ring keep their own colour. */
+.input:not(.input-primary, .input-secondary, .input-accent, .input-neutral, .input-info, .input-success, .input-warning, .input-error, :focus, :focus-within),
+.select:not(.select-primary, .select-secondary, .select-accent, .select-neutral, .select-info, .select-success, .select-warning, .select-error, :focus, :focus-within),
+.textarea:not(.textarea-primary, .textarea-secondary, .textarea-accent, .textarea-neutral, .textarea-info, .textarea-success, .textarea-warning, .textarea-error, :focus, :focus-within),
+.radio:not(.radio-primary, .radio-secondary, .radio-accent, .radio-neutral, .radio-info, .radio-success, .radio-warning, .radio-error, :checked) {
+    --input-color: color-mix(in oklab, var(--color-base-content) 50%, #0000);
 }
