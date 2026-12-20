@@ -922,18 +922,8 @@ func (a *App) queueStatus(ctx context.Context, status *Status, choice sender.Sta
 	}
 	// The dates are kept while offline, so this shows without the server.
 	if status.Enrolled {
-		_, end, known, err := a.queue.EventPeriod(queryCtx)
-		if err != nil {
+		if err := a.eventStatus(queryCtx, status); err != nil {
 			return err
-		}
-		if known && !time.Now().Before(end) {
-			status.EventEnded = end
-		}
-		// Until this run's handshake, show the event the relay last heard of.
-		if status.Sender.Event == "" {
-			if status.Sender.Event, err = a.queue.EventName(queryCtx); err != nil {
-				return err
-			}
 		}
 	}
 	// A contact still waiting goes out with the current station, so show that name:
@@ -946,6 +936,22 @@ func (a *App) queueStatus(ctx context.Context, status *Status, choice sender.Sta
 		}
 	}
 	return nil
+}
+
+// eventStatus adds whether the event has ended and, until this run's handshake,
+// the name of the event the relay last heard of.
+func (a *App) eventStatus(ctx context.Context, status *Status) error {
+	_, end, known, err := a.queue.EventPeriod(ctx)
+	if err != nil {
+		return err
+	}
+	if known && !time.Now().Before(end) {
+		status.EventEnded = end
+	}
+	if status.Sender.Event == "" {
+		status.Sender.Event, err = a.queue.EventName(ctx)
+	}
+	return err
 }
 
 func normalizeServerURL(raw string) string {
