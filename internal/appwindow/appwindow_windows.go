@@ -16,11 +16,14 @@ const (
 	// browser's name to their titles, so only an app window matches the page's title.
 	edgeWindowClass = "Chrome_WidgetWin_1"
 	swRestore       = 9
+	wmClose         = 0x0010
 )
 
 var (
 	user32              = syscall.NewLazyDLL("user32.dll")
 	findWindow          = user32.NewProc("FindWindowW")
+	findWindowEx        = user32.NewProc("FindWindowExW")
+	postMessage         = user32.NewProc("PostMessageW")
 	isIconic            = user32.NewProc("IsIconic")
 	showWindow          = user32.NewProc("ShowWindow")
 	setForegroundWindow = user32.NewProc("SetForegroundWindow")
@@ -69,6 +72,27 @@ func raise(title string) (bool, error) {
 	}
 	_, _, _ = setForegroundWindow.Call(window)
 	return true, nil
+}
+
+// Close asks every window titled title to close, as its own close button would, so
+// the page doesn't stay open with nothing behind it once the relay has stopped.
+func Close(title string) error {
+	class, err := syscall.UTF16PtrFromString(edgeWindowClass)
+	if err != nil {
+		return err
+	}
+	name, err := syscall.UTF16PtrFromString(title)
+	if err != nil {
+		return err
+	}
+	var window uintptr
+	for {
+		window, _, _ = findWindowEx.Call(0, window, uintptr(unsafe.Pointer(class)), uintptr(unsafe.Pointer(name)))
+		if window == 0 {
+			return nil
+		}
+		_, _, _ = postMessage.Call(window, wmClose, 0, 0)
+	}
 }
 
 func findEdge() (string, error) {
